@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "allowJs": true,
+    // next two lines were introduced to support typedi https://docs.typestack.community/typedi/develop/01-getting-started
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["node_modules", "dist", "lib"]
+}

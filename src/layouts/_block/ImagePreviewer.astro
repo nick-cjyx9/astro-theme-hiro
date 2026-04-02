@@ -1,0 +1,20 @@
+<div class="z-20 fixed top-0 left-0 transition-opacity w-full h-full backdrop-blur-sm hidden opacity-0" id="image-popover">
+  <div class="bg-black mx-auto my-auto">
+    <img width="1920" height="1080" class="max-h-screen w-full h-full object-contain 
+      dark:filter-hue-rotate-180 border-none! shadow-none!">
+  </div>
+  <span class="fixed bottom-4 right-0 px-6 py-2 text-dark-text-primary
+   bg-[rgba(0,0,0,0.8)] dark:bg-[rgba(0,0,0,0.3)] opacity-80"></span>
+</div>
+
+<script is:inline>
+  (function (){
+  const _ctn = document.querySelector("#image-popover");
+  _ctn?.addEventListener('click', () => {
+    _ctn.classList.add('opacity-0');
+    setTimeout(() => {
+      _ctn.classList.remove('flex');
+      _ctn.classList.add('hidden');
+    }, 150);
+  });})();
+</script>

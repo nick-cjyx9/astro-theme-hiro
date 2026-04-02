@@ -1,0 +1,37 @@
+---
+import { getCollection } from "astro:content";
+import PostItem from "../../components/PostItem.astro";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  const paths = posts.flatMap((post) => post.data.tags?.map((tag) => ({ params: { tag } })) ?? []);
+  return paths;
+}
+
+const posts = await getCollection("blog");
+const { tag } = Astro.params;
+const postsByTag = posts
+  .filter((post) => post.data.tags?.includes(tag))
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+---
+
+<Base 
+  title={`#${tag}`}
+  description={`All articles under tag ${tag.trim()}.`}
+  type="website"
+>
+  <div class="slide-enter-content px-3 pb-16">
+    <h1 class="text-[2em] mt-3 mb-8 opacity-80">#{tag}</h1>
+    {
+    postsByTag.length > 0 ? (
+      <div class="space-y-4">
+        {postsByTag.map((post) => (
+          <PostItem post={post} />
+        ))}
+      </div>
+    ) : (<p>There is no content yet.</p>)
+    }
+  </div>
+
+</Base>

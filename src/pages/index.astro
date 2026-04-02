@@ -1,0 +1,93 @@
+---
+import { getCollection } from "astro:content";
+import PopupDialog from "../components/PopupDialog.vue";
+import SafeLink from "../components/SafeLink.astro";
+import {
+  AUTHOR_EMAIL,
+  AUTHOR_LINK,
+  AUTHOR_NAME,
+  HOME_HIGHLIGHTS,
+  HOME_INTRO_BODY,
+  SITE_DESCRIPTION,
+  SOCIAL_LINKS,
+} from "../consts.ts";
+import Base from "../layouts/Base.astro";
+import "../styles/markdown.css";
+
+const projects = await getCollection("project");
+const initials = AUTHOR_NAME.split(" ")
+  .filter(Boolean)
+  .map((part) => part[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+---
+
+<Base 
+  title="Home"
+  description={SITE_DESCRIPTION}
+  type="website"
+>
+  <PopupDialog client:only="vue" />
+  <div class="slide-enter-content py-3">
+    <article class="w-full space-y-3 slide-enter-content" lang="en">
+      <header class="flex flex-col text-xl text-text-primary dark:text-dark-text-primary">
+        <div class="mx-auto mb-4 mt-2 size-33.75 rounded-full border border-border dark:border-dark-border flex items-center justify-center text-4xl font-semibold">
+          {initials}
+        </div>
+        <h1 class="mx-auto text-[180%] my-0 font-serif">{AUTHOR_NAME}</h1>
+      </header>
+      <section id="Intro">
+        <p>
+          {HOME_INTRO_BODY}
+        </p>
+        <p>
+          Start by updating constants in <code>src/consts.ts</code>, then replace sample markdown content in <code>src/content</code>.
+        </p>
+      </section>
+      <section id="Highlights">
+        <p>Template highlights:</p>
+        <ul class="list-disc mt-3">
+          {HOME_HIGHLIGHTS.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+      <section id="Projects">
+        <p>Sample projects:</p>
+        <ul class="list-disc">
+          {projects.map((project) => (
+          <li>
+            <SafeLink href={project.data.link} class="link">{project.data.title}</SafeLink>
+            <p>{project.data.description ? project.data.description : ''}</p>
+          </li>
+          ))}
+        </ul>
+      </section>
+      <section id="Social" class="space-y-3">
+        <p>Find me on:</p>
+        <div class="space-x-3">
+          {SOCIAL_LINKS.map((item) => (
+            <SafeLink href={item.href} class="link inline-flex items-center">
+              <span class:list={[item.icon, "mr-0.5"]}></span> {item.label}
+            </SafeLink>
+          ))}
+        </div>
+        <p>
+          Main repository: <SafeLink href={AUTHOR_LINK} class="link">{AUTHOR_LINK}</SafeLink>
+        </p>
+        <p>
+          Contact: <SafeLink href={`mailto:${AUTHOR_EMAIL}`} class="link">{AUTHOR_EMAIL}</SafeLink>
+        </p>
+      </section>
+    </article>
+  </div>
+  <style scoped>
+    article {
+      line-height: 1.8rem;
+      color: var(--color-text-secondary);
+    }
+    html.dark article {
+      color: var(--color-dark-text-secondary);
+    }
+  </style>
+</Base>
+

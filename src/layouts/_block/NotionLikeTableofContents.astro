@@ -1,0 +1,194 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+
+const tocItems = headings.map((h) => {
+  const level = h.depth - 2;
+  return {
+    ...h,
+    level,
+    width: `${100 - level * 20}%`,
+    marginLeft: `${Math.max(0, level * 10)}px`,
+  };
+});
+---
+
+<div id="progress" class="hidden lg:flex flex-col flex-nowrap space-y-3 items-end">
+    {tocItems.map((h) => (
+        <div class="toc-progress-bar" style={{ width: h.width }} data-slug={h.slug}></div>
+    ))}
+</div>
+
+<div id="toc" class="min-h-50">
+    {tocItems.map((h) => (
+        <a href={`#${h.slug}`} style={{ marginLeft: h.marginLeft }} data-slug={h.slug}>
+            {h.text}
+        </a>
+    ))}
+</div>
+
+<script is:inline defer>
+(function () {
+  const progress = document.getElementById("progress");
+  const toc = document.getElementById("toc");
+  if (!progress || !toc) return ;
+
+  // disable toc on small screens
+  const mediaQuery = window.matchMedia('(min-width: 1024px)')
+  function handleTocVisibility(e) {
+    if (!e.matches) {
+      toc.classList.remove("open");
+    }
+  }
+  handleTocVisibility(mediaQuery);
+  
+  // event listeners
+  mediaQuery.addEventListener('change', handleTocVisibility)
+  progress.addEventListener("mouseenter", () => {
+    toc.classList.add("open");
+  });
+  toc.addEventListener("mouseleave", () => {
+    toc.classList.remove("open");
+  });
+
+  const article = document.querySelector("article");
+  if (!article) return;
+
+  const tocLinks = toc.querySelectorAll("a");
+  const progressBars = progress.querySelectorAll(".toc-progress-bar");
+  
+  if (tocLinks.length === 0) {
+    progress.style.display = "none";
+    toc.style.display = "none";
+    return;
+  }
+
+  const headers = Array.from(tocLinks).map(link => {
+      const id = link.getAttribute('href').substring(1);
+      return document.getElementById(id);
+  });
+
+  // Smooth scroll behavior
+  tocLinks.forEach((link, index) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const targetHeader = headers[index];
+      if (targetHeader) {
+          targetHeader.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+
+  document.addEventListener("scroll", () => {
+    let currentIndex = -1;
+    headers.forEach((h, index) => {
+      if (h) {
+          const rect = h.getBoundingClientRect();
+          if (rect.top <= 80) {
+            currentIndex = index;
+          }
+      }
+    });
+    progressBars.forEach((bar, index) => {
+      if (index === currentIndex) {
+        bar.classList.add("now");
+      } else {
+        bar.classList.remove("now");
+      }
+    });
+    tocLinks.forEach((link, index) => {
+      if (index === currentIndex) {
+        link.classList.add("now");
+      } else {
+        link.classList.remove("now");
+      }
+    });
+  });
+})();
+</script>
+
+<style is:inline>
+  #progress {
+    transition: transform 0.2s ease;
+    position: fixed;
+    top: 30%;
+    right: .8%;
+    width: 50px;
+    padding: 0 16px 100px 16px;
+    /* Q: why 100px padding at the bottom? */
+    /* A: extend the trigger area for a better user experience */
+    max-height: calc(65vh);
+    overflow-y: hidden;
+  }
+  #progress div {
+    height: 2px;
+    border-radius: 2px;
+    opacity: 40%;
+    background: var(--color-text-primary);
+    transition: box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  #progress .now {
+    opacity: 90%;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.65);
+  }
+  html.dark #progress .now {
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.65);
+  }
+  html.dark #progress div {
+    background: var(--color-dark-text-primary);
+  }
+  #toc {
+    transition: transform 0.1s ease;
+    position: fixed;
+    top: 28%;
+    right: 25px;
+    width: 225px;
+    max-height: calc(72vh - 80px);
+    background: var(--color-background);
+    border: 1.2px solid var(--color-border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.15);
+    overflow-y: auto;
+    transform: translateX(calc(100% + 25px));
+  }
+  .open {
+    transform: none !important;
+  }
+  html.dark #toc {
+    background: var(--color-dark-background);
+    border: 1.2px solid var(--color-dark-border);
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.15);
+    scrollbar-width: none;
+  }
+  #toc a {
+    display: block;
+    font-size: 14px;
+    color: var(--color-text-primary);
+    opacity: 60%;
+    padding: 6px 8px;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    border-radius: 4px;
+  }
+  #toc a:hover {
+    opacity: 100%;
+    background: rgba(0, 0, 0, 0.1);
+  }
+  #toc .now {
+    opacity: 100% !important;
+    color: #4ea1ff !important;
+  }
+  html.dark #toc .now {
+    color: #2780d7 !important;
+  }
+  html.dark #toc a:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  html.dark #toc a {
+    color: var(--color-dark-text-primary);
+  }
+</style>

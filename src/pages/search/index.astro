@@ -1,0 +1,91 @@
+---
+import SearchComponent from "astro-pagefind/components/Search";
+import Base from "../../layouts/Base.astro";
+
+const uiConfig = {
+  showImages: false,
+  showSubResults: false,
+  showEmptyFilters: false,
+  debounceTimeoutMs: 200,
+  translations: {
+    language: "en",
+    placeholder: "Search something…",
+    clear_search: "Clear",
+    search_label: "Search",
+    searching: "Searching [SEARCH_TERM]…",
+    zero_results: "We couldn't find anything for [SEARCH_TERM]. Try a different keyword.",
+    one_result: "Found 1 Item related to [SEARCH_TERM]",
+    many_results: "Found [COUNT] Items related to [SEARCH_TERM]",
+    load_more: "Load more results.",
+  },
+};
+---
+
+<Base 
+  title="Search"
+  type="website"
+  pagefind={{ exclude: true }}
+>
+  <div class="slide-enter min-h-[80vh] flex flex-col items-center justify-center pb-8">
+    <h1 class="font-mono text-4xl font-extrabold my-6">SEARCH</h1>
+    <SearchComponent id="search" uiOptions={uiConfig} className='w-full slide-enter-content wrap-anywhere' />
+  </div>
+  <style is:inline>
+    .pagefind-ui {
+      --pagefind-ui-scale: 0.8;
+      --pagefind-ui-font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --pagefind-ui-primary: #2563eb;
+      --pagefind-ui-text: #111827;
+      --pagefind-ui-border: #e5e7eb;
+      --pagefind-ui-border-soft: #f1f5f9;
+      --pagefind-ui-tag: rgba(37, 99, 235, 0.12);
+    }
+
+    /* Highlight marks */
+    .pagefind-ui mark {
+      background: #fff4c2;
+      color: inherit;
+      padding: 0 2px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px #fde68a inset;
+    }
+
+    .dark .pagefind-ui {
+      --pagefind-ui-primary: #e5e7eb;
+      --pagefind-ui-text: #e5e7eb;
+      --pagefind-ui-border: #1f2937;
+      --pagefind-ui-border-soft: #1e293b;
+      --pagefind-ui-background: rgba(0,0,0,0);
+      --pagefind-ui-tag: rgba(96, 165, 250, 0.18);
+    }
+
+    .pagefind-ui__search-clear {
+      display: none;
+    }
+
+    .pagefind-ui__form,
+    .pagefind-ui__results,
+    .pagefind-ui__filter-panel {
+      background: transparent;
+      background-color: transparent;
+    }
+
+    .dark .pagefind-ui__search-input {
+      background-color: var(--pagefind-ui-background);
+      border-color: var(--pagefind-ui-border);
+      color: var(--pagefind-ui-text);
+    }
+
+    .dark .pagefind-ui__search-input::placeholder { color: #64748b; }
+
+    .dark .pagefind-ui__result-excerpt,
+    .dark .pagefind-ui__message,
+    .dark .pagefind-ui__filter-value { color: #94a3b8; }
+
+    .dark .pagefind-ui mark {
+      background: #854d0e;
+      color: #fef3c7;
+      box-shadow: 0 0 0 1px #b45309 inset;
+    }
+  </style>
+</Base>

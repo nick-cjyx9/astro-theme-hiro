@@ -1,0 +1,8 @@
+RESEND_EMAIL_FROM="Bot <bot@example.com>"
+RESEND_EMAIL_TO="owner@example.com"
+RESEND_API_KEY="your_resend_api_key"
+GITHUB_CLIENT_ID="your_github_oauth_client_id"
+GITHUB_CLIENT_SECRET="your_github_oauth_client_secret"
+JWT_KEY="replace_with_a_strong_random_secret"
+CF_CAPTCHA_SECRETKEY="your_turnstile_secret_key"
+NODE_ENV="production"

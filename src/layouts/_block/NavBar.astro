@@ -1,0 +1,65 @@
+---
+import { NAV_BRAND } from "../../consts.ts";
+import DarkModeSwitcher from "./DarkModeSwitcher.astro";
+
+const nav_items = [
+  {
+    text: "Home",
+    href: "/",
+  },
+  {
+    text: "Articles",
+    href: "/blog",
+    icon: "icon-[line-md--document-list]",
+  },
+  {
+    text: "Tags",
+    href: "/tags",
+    icon: "icon-[line-md--hash-small]",
+  },
+  {
+    text: "Friends",
+    href: "/friends",
+    icon: "icon-[line-md--person-add]",
+  },
+];
+---
+
+<nav class="flex mx-auto p-6 justify-center text-nowrap">
+  <div class="w-full xl:max-w-2/3 flex flex-nowrap items-center">
+    <a href="/" class="pl-2 mr-5 flex items-center font-serif font-bold text-xl">
+      {NAV_BRAND}
+    </a>
+    {
+      nav_items.map((item) => (
+      <a 
+        href={item.href}
+        class="hover:bg-btn-secondary dark:hover:bg-dark-btn-secondary p-2 rounded hidden sm:block"
+      >{item.text}</a>
+    ))
+    }
+    <div class="w-full" />
+    {
+      nav_items.map((item) => item.icon ? (
+      <a
+      href={item.href}
+      title={item.text}
+      class="mr-2 hover:bg-btn-secondary dark:hover:bg-dark-btn-secondary p-2 
+                rounded-full flex items-center justify-center sm:hidden">
+        <span class:list={[item.icon, "w-5", "h-5"]}></span>
+        <span class="sr-only">{item.text}</span>
+      </a>
+    ) : null)
+    }
+    <a
+      href="/search"
+      title="搜索"
+      class="mr-2 hover:bg-btn-secondary dark:hover:bg-dark-btn-secondary p-2 rounded-full flex items-center justify-center"
+    >
+      <span class="icon-[mdi--magnify] w-5 h-5"></span>
+      <span class="sr-only">搜索</span>
+    </a>
+    <DarkModeSwitcher />
+  </div>
+</nav>
+

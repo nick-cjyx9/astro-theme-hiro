@@ -1,0 +1,27 @@
+---
+import { Image } from "astro:assets";
+import { type InferEntrySchema } from "astro:content";
+
+const friend: InferEntrySchema<"friend"> = Astro.props.friend;
+---
+
+<a 
+  href={friend.link} 
+  target="_blank"
+  rel="noopener noreferrer"
+  class="space-y-0.5 group slide-enter flex border border-border dark:border-dark-border rounded-lg p-3 gap-4"
+>
+  <Image
+    src={friend.avatar} 
+    width={60}
+    height={60}
+    alt={`${friend.name}`}
+    class="group-hover:scale-105 my-auto rounded-full"
+  />
+  <div class="flex flex-col justify-center">
+    <span class="opacity-80 group-hover:opacity-100">{friend.name}</span>
+    {friend.description && (
+        <p class="opacity-60 text-sm group-hover:opacity-80">{friend.description}</p>
+    )}
+  </div>
+</a>

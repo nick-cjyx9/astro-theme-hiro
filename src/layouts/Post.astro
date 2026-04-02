@@ -1,0 +1,82 @@
+---
+import Base from "./Base.astro";
+import "../styles/markdown.css";
+import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
+import { ENABLE_COMMENTS } from "../consts.ts";
+import { formatDate } from "../utils/date";
+import CommentBlock from "./_block/CommentBlock.vue";
+import ImagePreviewer from "./_block/ImagePreviewer.astro";
+import NotionLikeTableofContents from "./_block/NotionLikeTableofContents.astro";
+
+interface Props extends CollectionEntry<"blog"> {
+  headings: MarkdownHeading[];
+}
+
+const frontmatter = Astro.props.data;
+const headings = Astro.props.headings;
+const id = Astro.props.id;
+const siteKey = import.meta.env.CF_CAPTCHA_SITEKEY || "";
+---
+
+<Base 
+  title={frontmatter.title}
+  description={frontmatter.description}
+  pubDate={frontmatter.pubDate}
+  author={frontmatter.author}
+  tags={frontmatter.tags}
+  type="article"
+>
+  <div class="slide-enter-content pl-1 pb-10">
+    <header class="mb-6">
+      <h1 class="text-[2em] my-[0.67em]">{frontmatter.title}</h1>
+      <span class="opacity-80">{formatDate(frontmatter.pubDate)}</span>
+      <!-- <Summary path={path} client:only="vue" /> -->
+    </header>
+    <article class="text-wrap wrap-break-word">
+      <slot />
+    </article>
+    {ENABLE_COMMENTS && <CommentBlock postID={id} siteKey={siteKey} client:only="vue" />}
+  </div>
+  <NotionLikeTableofContents headings={headings} />
+  <ImagePreviewer />
+  <script>
+    import Han from 'kanji-typesetting';
+    const han = new Han(
+      document.querySelector('article'),
+      document.documentElement,
+    );
+    const initKanji = () => {
+      han.setRoutine([
+        'initCond',
+        'renderElem',
+        'renderJiya',
+        'correctBiaodian'
+      ]).render()
+    }
+    initKanji();
+    // TODO: Consider translate it into a rehype plugin
+    setTimeout(() => document.addEventListener("astro:after-swap", initKanji), 0);
+  </script>
+  <script src="/codeblock.js" is:inline defer></script>
+  <!-- TODO: Consider change it into a remark plugin. -->
+  <script is:inline defer>
+    (function (){
+    const previewer = document.querySelector("#image-popover");
+    const previewImg = document.querySelector("#image-popover img")
+    const previewDesc = document.querySelector("#image-popover span")
+    const images = document.querySelectorAll("article img");
+    images.forEach((image)=>{
+      image.addEventListener('click', () => {
+        previewImg.setAttribute("src", image.getAttribute("src"));
+        previewImg.setAttribute("alt", image.getAttribute("alt"));
+        previewDesc.textContent = image.getAttribute("alt") || "";
+        previewer.classList.remove('hidden');
+        previewer.classList.add('flex');
+        setTimeout(() => {
+          previewer.classList.remove('opacity-0');
+        }, 150);
+      });
+    });})();
+  </script>
+</Base>

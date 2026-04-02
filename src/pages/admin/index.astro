@@ -1,0 +1,25 @@
+---
+import { ENABLE_ADMIN_CMS } from "../../consts.ts";
+
+if (!ENABLE_ADMIN_CMS) {
+  Astro.response.status = 404;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>CMS Admin</title>
+    {ENABLE_ADMIN_CMS && <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />}
+  </head>
+  <body data-pagefind-ignore>
+    {ENABLE_ADMIN_CMS ? (
+      <script src="https://unpkg.com/decap-cms/dist/decap-cms.js"></script>
+    ) : (
+      <p style="font-family: sans-serif; padding: 1rem;">Admin CMS is disabled.</p>
+    )}
+  </body>
+</html>

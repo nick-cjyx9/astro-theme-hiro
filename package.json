@@ -1,0 +1,70 @@
+{
+  "name": "astro-blog-template",
+  "type": "module",
+  "version": "0.0.1",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "astro": "astro",
+    "dev": "astro dev",
+    "build": "wrangler types && astro build",
+    "build:static": "astro build",
+    "postbuild": "tsx scripts/sync-posts-to-d1.ts",
+    "sync": "tsx scripts/sync-posts-to-local.ts",
+    "preview": "wrangler types && astro build && wrangler dev",
+    "publish": "astro build && wrangler deploy",
+    "code:check": "astro check && biome check --write",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/markdown-remark": "^6.3.11",
+    "@astrojs/rss": "^4.0.18",
+    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/vue": "^5.1.4",
+    "@iconify/tailwind": "^1.2.0",
+    "@tailwindcss/vite": "^4.2.2",
+    "astro": "^5.18.1",
+    "astro-pagefind": "^1.8.6",
+    "better-sqlite3": "^12.8.0",
+    "crypto-js": "^4.2.0",
+    "dayjs": "^1.11.20",
+    "dotenv": "^17.4.0",
+    "drizzle-orm": "^0.44.7",
+    "jsonwebtoken": "^9.0.3",
+    "kanji-typesetting": "^1.1.0",
+    "ky": "^1.14.3",
+    "reflect-metadata": "^0.2.2",
+    "rehype-autolink-headings": "^7.1.0",
+    "resend": "^6.10.0",
+    "sanitize-html": "^2.17.2",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.2.2",
+    "typedi": "^0.10.0",
+    "vue": "^3.5.31",
+    "vue-turnstile": "^1.0.11"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.8",
+    "@biomejs/biome": "^2.4.10",
+    "@iconify/json": "^2.2.458",
+    "@iconify/tailwind4": "^1.2.3",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/crypto-js": "^4.2.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.12.0",
+    "@types/sanitize-html": "^2.16.1",
+    "drizzle-kit": "^0.31.10",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.79.0"
+  },
+  "lint-staged": {
+    "*.astro": "astro check",
+    "*": [
+      "biome check --write --files-ignore-unknown=true"
+    ]
+  },
+  "private": true
+}

@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+import PostItem from "../../components/PostItem.astro";
+import { PAGE_SIZE, SITE_TITLE } from "../../consts.ts";
+import Base from "../../layouts/Base.astro";
+
+const posts = await getCollection("blog");
+const sorted_posts = posts.sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+const post = sorted_posts.slice(0, PAGE_SIZE);
+const totalPages = Math.ceil(posts.length / PAGE_SIZE);
+---
+
+<Base
+  title="All Articles"
+  description={`All blog posts of ${SITE_TITLE}`}
+  type="website"
+>
+  <div class="slide-enter-content px-3">
+  <h1 class="text-[2em] mt-3 mb-8 opacity-80">All Articles</h1>
+    <div class="space-y-4">
+      {post.map((post) => <PostItem post={post} />)}
+    </div>
+    {post.length > 0 && totalPages > 1 && (
+      <ul aria-label="Pagination" class="flex space-x-2 w-full my-8 pl-0!">
+          {Array.from({ length: totalPages }).map((_, i) => {
+            const n = i + 1;
+            const href = n === 1 ? '/blog/' : `/blog/page/${n}`;
+            const isActive = n === 1;
+            return (<li><a href={href} class="link transition-opacity opacity-80 hover:opacity-100" aria-current={isActive ? 'page' : undefined}>{n}</a></li>);
+          })}
+          <li><a class="link transition-opacity opacity-80 hover:opacity-100" href="/blog/page/2">next</a></li>
+      </ul>
+    )}
+  </div>
+</Base>

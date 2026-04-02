@@ -1,0 +1,15 @@
+---
+import { Image } from "astro:assets";
+import notFoundImage from "/public/404.png";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="404" pagefind={{ exclude: true }}>
+    <div class="pb-20">
+        <Image src={notFoundImage} alt="404 Not Found" width={500} height={300} class="mx-auto my-8 max-w-full px-12" />
+        <div class="mx-auto text-center opacity-80">
+            404 Page Not Found
+            <a class="link" href="javascript:history.back()">cd ..</a>
+        </div>
+    </div>
+</Base>

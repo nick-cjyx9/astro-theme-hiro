@@ -1,0 +1,53 @@
+---
+import SafeLink from "../../components/SafeLink.astro";
+import {
+  AUTHOR_LINK,
+  AUTHOR_NAME,
+  FOOTER_FILING_LINK,
+  FOOTER_FILING_TEXT,
+  FOOTER_LICENSE_LINK,
+  FOOTER_LICENSE_NAME,
+} from "../../consts.ts";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="text-text-secondary dark:text-dark-text-secondary p-4 sm:mt-0 flex justify-center items-center">
+  <div class="xl:w-1/2 w-full text-sm flex gap-1 flex-col-reverse justify-center md:flex-row md:justify-start md:items-center">
+    <span>
+      <SafeLink class="link text-text-secondary dark:text-dark-text-secondary" href={FOOTER_LICENSE_LINK}>{FOOTER_LICENSE_NAME}</SafeLink>
+      { year }
+      © <SafeLink class="link text-text-secondary dark:text-dark-text-secondary" href={AUTHOR_LINK}>{AUTHOR_NAME}</SafeLink>.
+    </span>
+    {FOOTER_FILING_TEXT && FOOTER_FILING_LINK && (
+      <SafeLink class="link w-fit text-text-secondary dark:text-dark-text-secondary" href={FOOTER_FILING_LINK}>{FOOTER_FILING_TEXT}</SafeLink>
+    )}
+  </div>
+  <div class="ml-auto flex flex-nowrap space-x-3 scale-105 -mb-1">
+    <a href="/rss.xml">
+      <span class="icon-[line-md--rss]"></span>
+      <span class="sr-only">RSS feed</span>
+    </a>
+    <a href={AUTHOR_LINK}>
+      <span class="icon-[line-md--github]"></span>
+      <span class="sr-only">GitHub account</span>
+    </a>
+  </div>
+</footer>
+<style>
+  footer {
+    background: rgba(255, 255, 255, .1);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+
+  html.dark footer a:hover {
+    color: var(--color-dark-text-primary);
+    transition: color 0.3s;
+  }
+
+  footer a:hover {
+    color: var(--color-text-primary);
+    transition: color 0.3s;
+  }
+</style>

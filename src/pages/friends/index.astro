@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+import { ENABLE_FRIEND_LINK_FORM } from "../../consts.ts";
+import Base from "../../layouts/Base.astro";
+import FriendApplyDialog from "./_block/FriendApplyDialog.vue";
+import FriendCard from "./_block/FriendCard.astro";
+
+const friends = await getCollection("friend");
+---
+
+<Base
+  title={`Friends`}
+  description={`Friends of mine.`}
+>
+<div class="px-3" id="firends">
+  <div class="flex items-end gap-4 mt-3 mb-8">
+    <h1 class="text-[2em] opacity-80 leading-none my-0!">Friends</h1>
+    {ENABLE_FRIEND_LINK_FORM && (
+      <button commandfor="friend-apply-dialog" command="show-modal" class="text-sm opacity-50 hover:opacity-100 transition-opacity cursor-pointer">
+        + Add Yours
+      </button>
+    )}
+  </div>
+  <div id="banner-container"></div>
+  {friends.length === 0 && (
+    <p>There are no friends yet.</p>
+  )}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+    {friends.map(f => (<FriendCard friend={f.data} />))}
+  </div>
+  {ENABLE_FRIEND_LINK_FORM && <FriendApplyDialog client:only="vue" />}
+</div>
+</Base>

@@ -1,0 +1,114 @@
+---
+import { AUTHOR_AVATAR, AUTHOR_LINK, AUTHOR_NAME, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../consts.ts";
+import Footer from "./_block/Footer.astro";
+import NavBar from "./_block/NavBar.astro";
+import "../styles/global.css";
+import Notification from "../components/Notification.vue";
+import ToTop from "../components/ToTop.astro";
+import { THEME_STORAGE_KEY } from "../consts.ts";
+
+const { type = "website", title, pubDate, pagefind: incomingPagefind, description, author } = Astro.props;
+
+const pageDescription = description ?? SITE_DESCRIPTION;
+const pageImage = AUTHOR_AVATAR.startsWith("http") ? AUTHOR_AVATAR : new URL(AUTHOR_AVATAR, SITE_URL).toString();
+const pageAuthor = author ?? AUTHOR_NAME;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": type === "article" ? "BlogPosting" : "WebSite",
+  headline: title,
+  description: pageDescription,
+  image: pageImage,
+  url: Astro.url.href,
+  author: {
+    "@type": "Person",
+    name: pageAuthor,
+    url: AUTHOR_LINK,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: SITE_TITLE,
+    url: SITE_URL,
+  },
+  ...(type === "article" &&
+    pubDate && {
+      datePublished: new Date(pubDate).toISOString(),
+      dateModified: new Date(pubDate).toISOString(),
+    }),
+};
+const excludeFromSearch = incomingPagefind?.exclude ?? false;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} | {SITE_TITLE}</title>
+  <meta name="description" content={pageDescription} />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content={pageAuthor} />
+  <link rel="canonical" href={Astro.url.href} />
+  <meta property="og:title" content={`${title} | ${SITE_TITLE}`} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:type" content={type === 'article' ? 'article' : 'website'} />
+  <meta property="og:image" content={pageImage} />
+  <meta property="og:url" content={Astro.url.href} />
+  <meta property="og:site_name" content={SITE_TITLE} />
+  {type === 'article' && pubDate && (
+    <>
+      <meta property="article:published_time" content={new Date(pubDate).toISOString()} />
+      <meta property="article:author" content={pageAuthor} />
+    </>
+  )}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={`${title} | ${SITE_TITLE}`} />
+  <meta name="twitter:description" content={pageDescription} />
+  <meta name="twitter:image" content={pageImage} />
+  <meta name="language" content="zh-CN" />
+  <meta name="rating" content="general" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <script is:inline data-store-key={THEME_STORAGE_KEY}>
+  (function() {
+    // https://docs.astro.build/zh-cn/guides/client-side-scripts/#%E5%B0%86-frontmatter-%E5%8F%98%E9%87%8F%E4%BC%A0%E9%80%92%E7%BB%99%E8%84%9A%E6%9C%AC
+    // shitty reduplicated code here xd
+    const STORAGE_KEY = document.currentScript.getAttribute('data-store-key') || 'color-theme';
+    function getTheme() {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (typeof localStorage !== 'undefined' && stored) return stored;
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+      return 'light';
+    }
+    function setDarkClass(theme) {
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+    }
+    // Initialize immediately to prevent flash
+    const theme = getTheme();
+    setDarkClass(theme);
+    // Handle view transitions
+    document.addEventListener("astro:after-swap", () => {
+      const theme = getTheme();
+      setDarkClass(theme);
+  });})();
+  </script>
+</head>
+  <body class="dark:text-dark-text-primary text-text-primary">
+    <a href="#main-content" class="sr-only focus:not-sr-only">Skip to content</a>
+    <NavBar />
+    <main
+      data-pagefind-body={excludeFromSearch ? undefined : true}
+      data-pagefind-ignore={excludeFromSearch ? true : undefined}
+      class="flex justify-center"
+      id="main-content"
+    >
+      <div class="container w-full xl:w-1/2 px-4 pb-12 flex mx-auto flex-col">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+    <ToTop />
+    <Notification client:load />
+  </body>
+</html>

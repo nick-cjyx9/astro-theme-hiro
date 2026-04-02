@@ -1,0 +1,31 @@
+<button id="to-top-btn" class="fixed w-10 h-10 rounded-full cursor-pointer
+       bottom-12 right-4 z-10 flex justify-center items-center
+       transition-[opacity,transform,background-color] duration-300
+       opacity-0 translate-y-4 pointer-events-none
+       hover:bg-[rgba(0,0,0,0.1)] dark:hover:bg-[rgba(255,255,255,0.1)]
+       hover:opacity-100"
+       aria-label="Back to Top">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 1024 1024"><path fill="currentColor" d="M572.235 205.282v600.365a30.118 30.118 0 1 1-60.235 0V205.282L292.382 438.633a28.913 28.913 0 0 1-42.646 0a33.43 33.43 0 0 1 0-45.236l271.058-288.045a28.913 28.913 0 0 1 42.647 0L834.5 393.397a33.43 33.43 0 0 1 0 45.176a28.913 28.913 0 0 1-42.647 0l-219.618-233.23z" stroke-width="25.5" stroke="currentColor"/></svg>
+</button>
+
+<script>
+(function() {
+  const btn = document.getElementById('to-top-btn');
+  
+  const toggleBtn = () => {
+    if (window.scrollY > 300) {
+      btn?.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      btn?.classList.add('opacity-60', 'translate-y-0', 'pointer-events-auto');
+    } else {
+      btn?.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      btn?.classList.remove('opacity-60', 'translate-y-0', 'pointer-events-auto');
+    }
+  }
+  window.addEventListener('scroll', toggleBtn);
+  toggleBtn(); // Initial check
+
+  btn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
