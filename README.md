@@ -1,6 +1,6 @@
-# Astro Theme Hiro
-
 [中文文档](./README.zh-CN.md)
+
+# Astro Theme Hiro
 
 <p align="center">
   <img alt="Astro" src="https://img.shields.io/badge/Astro-FF5D01?style=for-the-badge&logo=astro&logoColor=white">
